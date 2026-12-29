@@ -181,3 +181,14 @@ panel.get_webview().show()
 **五档阶梯**（点某一行 → 价格填进去）+ 手数（默认 1 手，`-`/`+` 各调 1）+
 价格（`-`/`+` 按最小变动价位调）+ **买入 / 卖出 / 平仓** 三个按钮 ✓。
 对外接口 `set_book(asks, bids)` / `symbol()` / `actionRequested(name, volume, price, symbol)` ✓。
+
+## 提及量副图（`16_mentions_pane.py`）
+
+上面是 K 线，下面是每日提及量直方图（有多少帖子提到该资产）。默认用模拟数据、不联网；
+加 `--api` 才请求 AssetFeed（key 来自环境变量 `ASSETFEED_API_KEY`，数据有延迟）。
+默认请求 7 天；如果 key 支持，可用 `--days` 或 `ASSETFEED_DAYS` 请求更多。
+接口文档：<https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=pylightcharts>
+AssetFeed 不提供价格：K 线是合成示例，或用 `--csv` 传入你自己的日线。
+
+    python examples/13_panels/16_mentions_pane.py
+    python examples/13_panels/16_mentions_pane.py --api --identifier bitcoin
