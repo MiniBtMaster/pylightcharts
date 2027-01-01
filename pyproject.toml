@@ -1,0 +1,93 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pylightcharts"
+version = "0.2.6"
+description = "TradingView Lightweight Charts for Python (bridged, near-full API coverage)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "owen", email = "407841129@qq.com" }]
+keywords = ["financial-charting", "charting", "candlestick", "tradingview", "lightweight-charts"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "pandas>=1.5",
+    "numpy>=1.23",
+    "pywebview>=5.0.5",
+]
+
+[project.optional-dependencies]
+qt = ["PySide6"]
+# 桌面 / 浏览器 / 图表（保留原有 core 安装行为，按需显式选择）
+desk = ["pywebview>=5.0.5"]
+# 绘图后端（bokeh / plotly / matplotlib 可视化导出）
+plot = ["bokeh", "plotly", "matplotlib"]
+# 实盘 / 行情网关（tqsdk / futu-api 为可选依赖）
+live = ["tqsdk", "futu-api"]
+# 研究 / 参数优化
+research = ["scikit-learn", "optuna"]
+# 资讯 / 财经日历（AkShare 可选：不装也能用 desk，只是没有资讯页数据 ✓）
+news = ["akshare>=1.12"]
+jupyter = ["ipython"]
+# 一次装齐常用可选能力
+all = ["pywebview>=5.0.5", "bokeh", "plotly", "matplotlib",
+       "tqsdk", "futu-api", "scikit-learn", "optuna", "akshare>=1.12"]
+test = ["pytest", "pillow"]
+e2e = ["playwright", "pillow"]
+docs = ["mkdocs-material"]
+# 真终端（PTY）：编辑器里的终端用真 PowerShell / CMD（xterm.js 渲染）✓
+# 没装也能用（自动退回管道模式 / 老的行输入 UI）
+terminal = ["pywinpty>=2.0 ; sys_platform == 'win32'"]
+dev = ["pytest", "build", "twine", "ruff", "pillow", "playwright", "mkdocs-material"]
+
+[project.urls]
+Homepage = "https://github.com/MiniBtMaster/pylightcharts"
+Repository = "https://github.com/MiniBtMaster/pylightcharts"
+Issues = "https://github.com/MiniBtMaster/pylightcharts/issues"
+Documentation = "https://github.com/MiniBtMaster/pylightcharts/tree/main/docs"
+Changelog = "https://github.com/MiniBtMaster/pylightcharts/blob/main/docs/changelog.md"
+PyPI = "https://pypi.org/project/pylightcharts/"
+
+[tool.setuptools]
+include-package-data = true
+
+# Discover `pylightcharts` **and** its subpackages (`pylightcharts.panels`).
+# A bare `packages = ["pylightcharts"]` silently drops the subpackage from
+# both the wheel and the sdist.
+[tool.setuptools.packages.find]
+include = ["pylightcharts*"]
+
+[tool.setuptools.package-data]
+pylightcharts = ["js/*"]
+
+# `qwebchannel.js` 是 **运行时** 从 Qt 拷到包目录的（`widgets.py::_qwebchannel_file`）；
+# `desk_boot.html` 也是运行时由 app_window 注入配置后生成的临时页。
+# → 两者都不能打进 wheel / sdist（否则会带着旧 Qt 文件 / 本机配置 ✗）
+[tool.setuptools.exclude-package-data]
+pylightcharts = ["js/qwebchannel.js", "js/desk_boot.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "desk_installer/tests"]
+norecursedirs = ["tests/legacy", "tests/e2e", "reference", "jslib", "examples", ".*"]
+markers = [
+    "slow: long-running tests (wheel build)",
+    "unit: fast isolated unit tests",
+    "integration: multi-module integration tests",
+    "ui: Qt/Web/browser UI tests",
+    "data: tests depending on local sample data",
+    "perf: benchmark / performance regression tests",
+]
